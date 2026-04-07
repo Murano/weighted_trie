@@ -339,21 +339,29 @@ impl WeightedTrie {
         }
     }
 
-    pub fn search(&self, prefix: &str) -> Vec<String> {
+    pub fn search_iter(&self, prefix: &str) -> SearchIter<'_> {
         let mut node_idx = self.root;
 
         for c in prefix.chars() {
             node_idx = match self.nodes[node_idx as usize].children.get(c) {
                 Some(idx) => idx,
-                None => return Vec::new(),
+                None => {
+                    return SearchIter {
+                        trie: self,
+                        inner: EMPTY_SUGGESTIONS.iter(),
+                    };
+                }
             };
         }
 
-        self.nodes[node_idx as usize]
-            .suggestions
-            .iter()
-            .map(|&packed| self.words[get_word_idx(packed) as usize].to_string())
-            .collect()
+        SearchIter {
+            trie: self,
+            inner: self.nodes[node_idx as usize].suggestions.iter(),
+        }
+    }
+
+    pub fn search(&self, prefix: &str) -> Vec<String> {
+        self.search_iter(prefix).collect()
     }
 
     pub fn max_word_length(&self) -> usize {
@@ -368,5 +376,26 @@ impl WeightedTrie {
 impl Default for WeightedTrie {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+const EMPTY_SUGGESTIONS: &[PackedSuggestion] = &[];
+
+pub struct SearchIter<'a> {
+    trie: &'a WeightedTrie,
+    inner: std::slice::Iter<'a, PackedSuggestion>,
+}
+
+impl Iterator for SearchIter<'_> {
+    type Item = String;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.inner
+            .next()
+            .map(|&packed| self.trie.words[get_word_idx(packed) as usize].to_string())
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.inner.size_hint()
     }
 }

@@ -134,6 +134,7 @@
 //!
 //! ## License
 pub use trie::MemoryStats;
+pub use trie::SearchIter;
 pub use trie::WeightedString;
 pub use trie::WeightedTrie;
 pub mod trie;
