@@ -80,7 +80,7 @@ impl Children {
 #[derive(Default)]
 pub struct TrieNode {
     children: Children,
-    suggestions: SmallVec<[PackedSuggestion; 2]>,
+    suggestions: Vec<PackedSuggestion>,
 }
 
 impl Default for Children {
@@ -172,11 +172,7 @@ impl WeightedTrie {
         ) = self.nodes.iter().fold(
             (0, 0, 0, 0, 0),
             |(sugg_total, sugg_heap, small, large, child_heap), node| {
-                let sugg_heap_add = if node.suggestions.spilled() {
-                    node.suggestions.capacity() * size_of::<PackedSuggestion>()
-                } else {
-                    0
-                };
+                let sugg_heap_add = node.suggestions.capacity() * size_of::<PackedSuggestion>();
 
                 let (small_add, large_add, child_heap_add) = match &node.children {
                     Children::Small(_) => (1, 0, 0),
@@ -333,10 +329,6 @@ impl WeightedTrie {
             .unwrap_or_else(|x| x);
 
         node.suggestions.insert(pos, packed);
-
-        if node.suggestions.len() > self.max_suggestions {
-            node.suggestions.truncate(self.max_suggestions);
-        }
     }
 
     pub fn search_iter(&self, prefix: &str) -> SearchIter<'_> {
