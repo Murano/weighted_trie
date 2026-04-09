@@ -4,7 +4,6 @@ use smallvec::SmallVec;
 use std::cmp::Reverse;
 use std::mem::size_of;
 
-const MAX_SUGGESTIONS_PER_NODE: usize = 10;
 const SMALL_CHILDREN_CAPACITY: usize = 4;
 const MAX_WORD_LENGTH: usize = 100;
 
@@ -95,7 +94,6 @@ pub struct WeightedTrie {
     words: Vec<CompactString>,
     word_map: HashMap<CompactString, WordIndex>,
     max_word_length: usize,
-    max_suggestions: usize,
 }
 
 #[derive(Clone)]
@@ -131,25 +129,21 @@ pub struct MemoryStats {
 
 impl WeightedTrie {
     pub fn new() -> Self {
-        Self::with_config(MAX_WORD_LENGTH, MAX_SUGGESTIONS_PER_NODE)
+        Self::with_config(MAX_WORD_LENGTH)
     }
 
     pub fn with_max_word_length(max_word_length: usize) -> Self {
-        Self::with_config(max_word_length, MAX_SUGGESTIONS_PER_NODE)
+        Self::with_config(max_word_length)
     }
 
-    pub fn with_max_suggestions(max_suggestions: usize) -> Self {
-        Self::with_config(MAX_WORD_LENGTH, max_suggestions)
-    }
 
-    pub fn with_config(max_word_length: usize, max_suggestions: usize) -> Self {
+    pub fn with_config(max_word_length: usize) -> Self {
         Self {
             nodes: vec![TrieNode::default()],
             root: 0,
             words: Vec::new(),
             word_map: HashMap::new(),
             max_word_length,
-            max_suggestions,
         }
     }
 
@@ -218,27 +212,19 @@ impl WeightedTrie {
     }
 
     pub fn build(weighted_strings: Vec<WeightedString>) -> Self {
-        Self::build_with_config(weighted_strings, MAX_WORD_LENGTH, MAX_SUGGESTIONS_PER_NODE)
+        Self::build_with_config(weighted_strings, MAX_WORD_LENGTH)
     }
 
     pub fn build_with_max_word_length(
         weighted_strings: Vec<WeightedString>,
         max_word_length: usize,
     ) -> Self {
-        Self::build_with_config(weighted_strings, max_word_length, MAX_SUGGESTIONS_PER_NODE)
-    }
-
-    pub fn build_with_max_suggestions(
-        weighted_strings: Vec<WeightedString>,
-        max_suggestions: usize,
-    ) -> Self {
-        Self::build_with_config(weighted_strings, MAX_WORD_LENGTH, max_suggestions)
+        Self::build_with_config(weighted_strings, max_word_length)
     }
 
     pub fn build_with_config(
         weighted_strings: Vec<WeightedString>,
         max_word_length: usize,
-        max_suggestions: usize,
     ) -> Self {
         let count = weighted_strings.len();
         let mut trie = Self {
@@ -247,7 +233,6 @@ impl WeightedTrie {
             words: Vec::with_capacity(count),
             word_map: HashMap::with_capacity(count),
             max_word_length,
-            max_suggestions,
         };
         trie.nodes.push(TrieNode::default());
 
@@ -360,9 +345,6 @@ impl WeightedTrie {
         self.max_word_length
     }
 
-    pub fn max_suggestions(&self) -> usize {
-        self.max_suggestions
-    }
 }
 
 impl Default for WeightedTrie {

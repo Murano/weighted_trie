@@ -77,15 +77,6 @@
 //! let very_long_word = "a".repeat(51);
 //! assert!(!trie.insert(very_long_word, 5));
 //!
-//! // Create trie with custom max suggestions limit
-//! let mut trie = WeightedTrie::with_max_suggestions(5);
-//! for i in 0..20 {
-//!     trie.insert(format!("word{}", i), 20 - i as u32);
-//! }
-//! assert_eq!(trie.search("word").len(), 5); // Only top 5 returned
-//!
-//! // Configure both word length and suggestions limit
-//! let mut trie = WeightedTrie::with_config(100, 5);
 //! ```
 //!
 //! ## Benchmarks

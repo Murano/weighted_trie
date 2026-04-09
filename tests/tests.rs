@@ -111,19 +111,6 @@ fn test_weight_ordering() {
 }
 
 #[test]
-fn test_max_suggestions_limit() {
-    let mut trie = WeightedTrie::new();
-    for i in 0..150 {
-        trie.insert(format!("test{}", i), 150 - i as u32);
-    }
-
-    let results = trie.search("test");
-    assert_eq!(results.len(), 10);
-    assert_eq!(results[0], "test0");
-    assert_eq!(results[9], "test9");
-}
-
-#[test]
 fn test_long_words() {
     let mut trie = WeightedTrie::new();
     let long_word = "a".repeat(50);
@@ -324,60 +311,13 @@ fn test_large_weights() {
 }
 
 #[test]
-fn test_custom_max_suggestions() {
-    let mut trie = WeightedTrie::with_max_suggestions(5);
-    for i in 0..20 {
-        trie.insert(format!("word{}", i), 20 - i as u32);
-    }
-
-    let results = trie.search("word");
-    assert_eq!(results.len(), 5);
-    assert_eq!(results[0], "word0");
-    assert_eq!(results[4], "word4");
-}
-
-#[test]
-fn test_max_suggestions_default() {
-    let trie = WeightedTrie::new();
-    assert_eq!(trie.max_suggestions(), 10);
-}
-
-#[test]
-fn test_with_config() {
-    let mut trie = WeightedTrie::with_config(50, 3);
-    assert_eq!(trie.max_word_length(), 50);
-    assert_eq!(trie.max_suggestions(), 3);
-
-    for i in 0..10 {
-        trie.insert(format!("test{}", i), 10 - i as u32);
-    }
-
-    let results = trie.search("test");
-    assert_eq!(results.len(), 3);
-    assert_eq!(results, vec!["test0", "test1", "test2"]);
-}
-
-#[test]
-fn test_build_with_max_suggestions() {
-    let words = (0..20)
-        .map(|i| WeightedString::new(format!("item{}", i), 20 - i))
-        .collect();
-
-    let trie = WeightedTrie::build_with_max_suggestions(words, 7);
-    let results = trie.search("item");
-    assert_eq!(results.len(), 7);
-    assert_eq!(results[0], "item0");
-    assert_eq!(results[6], "item6");
-}
-
-#[test]
 fn test_build_with_config() {
     let words = vec![
         WeightedString::new("a".repeat(60), 10),
         WeightedString::new("short", 5),
     ];
 
-    let trie = WeightedTrie::build_with_config(words, 50, 3);
+    let trie = WeightedTrie::build_with_config(words, 50);
 
     // Long word should be rejected
     assert!(trie.search(&"a".repeat(60)).is_empty());
